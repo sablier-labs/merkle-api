@@ -86,8 +86,13 @@ impl CampaignCsvParsed {
         let mut unique_addresses: HashSet<String> = HashSet::new();
 
         // Validate the CSV header
-        let header = rdr.headers()?;
-        let header_errors = validate_csv_header(header, &validators);
+        let header_errors = match rdr.headers() {
+            Ok(header) => validate_csv_header(header, &validators),
+            Err(error) if matches!(error.kind(), csv::ErrorKind::Utf8 { .. }) => {
+                Some(ValidationError { row: 1, message: String::from("The CSV header must be valid UTF-8") })
+            }
+            Err(error) => return Err(error.into()),
+        };
         if let Some(error) = header_errors {
             validation_errors.push(error);
             return Ok(CampaignCsvParsed { total_amount, number_of_recipients, records, validation_errors });

@@ -247,6 +247,25 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn test_csv_with_invalid_utf8_header() {
+        let mut server = SERVER.lock().await;
+        setup_env_vars(&server);
+        let mock = server.mock("POST", "/pinning/pinFileToIPFS").expect(0).create();
+        let csv_data = b"address,amount\xff\n0x9ad7CAD4F10D0c3f875b8a2fd292590490c9f491,100.0\n0xf976aF93B0A5A9F55A7f285a3B5355B8575Eb5bc,200.0";
+        let response = handler(2, csv_data).await;
+
+        assert_eq!(response.status, 400);
+        assert_eq!(
+            response.message,
+            json!({
+                "status": "Invalid csv file.",
+                "errors": [{"row": 1, "message": "The CSV header must be valid UTF-8"}],
+            })
+        );
+        mock.assert();
+    }
+
+    #[tokio::test]
     async fn test_csv_with_missing_header() {
         let server = SERVER.lock().await;
         setup_env_vars(&server);
