@@ -196,7 +196,7 @@ impl ColumnValidator for AmountColumnValidator {
 ///
 ///  # Examples
 /// ```
-/// 
+///
 /// use sablier_merkle_api::utils::csv_validator::{AddressColumnValidator, AddressType, AmountColumnValidator, ColumnValidator, validate_csv_row};
 /// use regex::Regex;
 /// use csv::StringRecord;
@@ -243,7 +243,7 @@ pub fn validate_csv_row(
 ///
 ///  # Examples
 /// ```
-/// 
+///
 /// use sablier_merkle_api::utils::csv_validator::{AddressColumnValidator, AddressType, AmountColumnValidator, ColumnValidator, validate_csv_header};
 /// use regex::Regex;
 /// use csv::StringRecord;
